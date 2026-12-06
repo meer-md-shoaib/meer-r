@@ -9,14 +9,55 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/r/r.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--border:#3c3c3c;--accent:#4f9cf9;--text:#ddd;--muted:#999}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,Segoe UI,Arial,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100vh}
+#topbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--border)}
+#topbar h1{font-size:14px;margin:0;color:var(--accent);font-weight:600}
+#status{font-size:12px;color:var(--muted);margin-left:auto}
+#main{flex:1;display:flex;min-height:0}
+.pane{display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--border)}
+#editorPane{flex:1.3}
+#rightPane{flex:1;display:flex;flex-direction:column}
+.pane-header{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}
+button{background:#333;color:#ddd;border:1px solid var(--border);border-radius:4px;padding:5px 10px;cursor:pointer}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.CodeMirror{height:100%;font-size:13px}
+#editorWrap{flex:1;min-height:0}
+#consolePane{flex:1;display:flex;flex-direction:column;border-bottom:1px solid var(--border);min-height:0}
+#console{flex:1;background:#121212;color:#ddd;font-family:Menlo,Consolas,monospace;font-size:12.5px;padding:8px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+#plotPane{flex:1;display:flex;flex-direction:column;min-height:0}
+#plotArea{flex:1;overflow:auto;background:#fff;display:flex;align-items:center;justify-content:center}
+#plotArea canvas{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+</style>
 </head>
 <body>
 <div id="app">
   <div id="topbar">
-    <h1>WebR Studio</h1>
+    <h1>🧪 WebR Studio</h1>
     <span id="status">initializing…</span>
   </div>
-  <div id="editorWrap"></div>
+  <div id="main">
+    <div class="pane" id="editorPane">
+      <div class="pane-header">
+        <button id="runBtn" class="primary" disabled>▶ Run (Ctrl/Cmd+Enter)</button>
+      </div>
+      <div id="editorWrap"></div>
+    </div>
+    <div class="pane" id="rightPane" style="border-right:none">
+      <div id="consolePane">
+        <div class="pane-header">Console <button id="clearConsole" style="margin-left:auto">Clear</button></div>
+        <div id="console"></div>
+      </div>
+      <div id="plotPane">
+        <div class="pane-header">Plot &amp; Data</div>
+        <div id="plotArea"><canvas id="plotCanvas" width="800" height="500"></canvas></div>
+      </div>
+    </div>
+  </div>
 </div>
 <script type="module">
 const editor = CodeMirror(document.getElementById('editorWrap'), {
