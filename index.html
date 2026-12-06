@@ -98,10 +98,13 @@ const editor = CodeMirror(document.getElementById('editorWrap'), {
   theme: 'dracula',
   lineNumbers: true,
   indentUnit: 2,
-  tabSize: 2
+  tabSize: 2,
+  extraKeys: { 'Ctrl-Enter': runCode, 'Cmd-Enter': runCode }
 });
 
 let webR;
+let running = false;
+
 async function boot(){
   try{
     setProgress(10, 'Creating WebR instance…');
@@ -138,6 +141,59 @@ async function pumpStdout(){
   }
 }
 
+async function formatCondition(data){
+  try{
+    if(data && typeof data.get === 'function'){
+      const msgObj = await data.get('message');
+      if(msgObj && typeof msgObj.toString === 'function'){
+        return (await msgObj.toString()).replace(/\n+$/, '');
+      }
+    }
+  }catch(_){}
+  return String(data);
+}
+
+async function logOutput(outputs, onStdout){
+  for(const out of outputs){
+    if(out.type === 'stdout'){
+      log(out.data);
+      if(onStdout) onStdout(out.data);
+    } else if(out.type === 'stderr'){
+      log(out.data, 'err');
+    } else if(out.type === 'message' || out.type === 'warning'){
+      log(await formatCondition(out.data), out.type === 'warning' ? 'err' : undefined);
+    }
+  }
+}
+
+async function runCode(){
+  const code = editor.getValue();
+  if(!webR || running) return;
+  running = true;
+  runBtn.disabled = true;
+  log('> ' + code.split('\n')[0] + (code.includes('\n') ? ' …' : ''), 'inp');
+  try{
+    const shelter = await new webR.Shelter();
+    try{
+      const result = await shelter.captureR(code, {
+        withAutoprint: true,
+        captureStreams: true,
+        captureConditions: true,
+        env: await webR.objs.globalEnv
+      });
+      await logOutput(result.output);
+    } finally {
+      shelter.purge();
+    }
+  }catch(err){
+    log(String(err.message || err), 'err');
+  } finally {
+    running = false;
+    runBtn.disabled = false;
+  }
+}
+
+runBtn.addEventListener('click', runCode);
 document.getElementById('clearConsole').addEventListener('click', () => consoleEl.innerHTML = '');
 boot();
 </script>
