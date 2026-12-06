@@ -29,6 +29,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 #editorWrap{flex:1;min-height:0}
 #consolePane{flex:1;display:flex;flex-direction:column;border-bottom:1px solid var(--border);min-height:0}
 #console{flex:1;background:#121212;color:#ddd;font-family:Menlo,Consolas,monospace;font-size:12.5px;padding:8px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+#console .err{color:#ff6b6b}
+#console .inp{color:#7ec8ff}
 #plotPane{flex:1;display:flex;flex-direction:column;min-height:0}
 #plotArea{flex:1;overflow:auto;background:#fff;display:flex;align-items:center;justify-content:center}
 #plotArea canvas{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
@@ -76,11 +78,19 @@ const progFill = document.getElementById('progFill');
 const progMsg = document.getElementById('progMsg');
 const progressWrap = document.getElementById('progressWrap');
 const statusEl = document.getElementById('status');
+const consoleEl = document.getElementById('console');
 const runBtn = document.getElementById('runBtn');
 
 function setProgress(pct, msg){
   progFill.style.width = pct + '%';
   progMsg.textContent = msg;
+}
+function log(text, cls){
+  const span = document.createElement('div');
+  if(cls) span.className = cls;
+  span.textContent = text;
+  consoleEl.appendChild(span);
+  consoleEl.scrollTop = consoleEl.scrollHeight;
 }
 const editor = CodeMirror(document.getElementById('editorWrap'), {
   value: `# Write R code and press Run\nsummary(cars)\n`,
@@ -107,6 +117,8 @@ async function boot(){
       })
       options(device = webr::canvas)
     `);
+    setProgress(95, 'Wiring console…');
+    pumpStdout();
     setProgress(100, 'Ready');
     setTimeout(()=> progressWrap.classList.add('hidden'), 350);
     statusEl.textContent = 'R ready (ggplot2 • dplyr • tidyr • scales)';
@@ -116,6 +128,17 @@ async function boot(){
     console.error(err);
   }
 }
+
+async function pumpStdout(){
+  for(;;){
+    const output = await webR.read();
+    if(output.type === 'stdout') log(output.data);
+    else if(output.type === 'stderr') log(output.data, 'err');
+    else if(output.type === 'closed') return;
+  }
+}
+
+document.getElementById('clearConsole').addEventListener('click', () => consoleEl.innerHTML = '');
 boot();
 </script>
 </body>
