@@ -70,9 +70,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </div>
 </div>
 <script type="module">
+import { WebR } from 'https://webr.r-wasm.org/latest/webr.mjs';
+
 const progFill = document.getElementById('progFill');
 const progMsg = document.getElementById('progMsg');
 const progressWrap = document.getElementById('progressWrap');
+const statusEl = document.getElementById('status');
+const runBtn = document.getElementById('runBtn');
+
 function setProgress(pct, msg){
   progFill.style.width = pct + '%';
   progMsg.textContent = msg;
@@ -85,6 +90,33 @@ const editor = CodeMirror(document.getElementById('editorWrap'), {
   indentUnit: 2,
   tabSize: 2
 });
+
+let webR;
+async function boot(){
+  try{
+    setProgress(10, 'Creating WebR instance…');
+    webR = new WebR({ interactive: false });
+    await webR.init();
+    setProgress(35, 'Initializing filesystem…');
+    setProgress(45, 'Installing ggplot2, dplyr, tidyr, scales (wasm binaries)…');
+    await webR.installPackages(['ggplot2','dplyr','tidyr','scales'], { quiet: true });
+    setProgress(80, 'Loading libraries & graphics device…');
+    await webR.evalRVoid(`
+      suppressMessages({
+        library(ggplot2); library(dplyr); library(tidyr); library(scales)
+      })
+      options(device = webr::canvas)
+    `);
+    setProgress(100, 'Ready');
+    setTimeout(()=> progressWrap.classList.add('hidden'), 350);
+    statusEl.textContent = 'R ready (ggplot2 • dplyr • tidyr • scales)';
+    runBtn.disabled = false;
+  }catch(err){
+    progMsg.textContent = 'Error: ' + err.message;
+    console.error(err);
+  }
+}
+boot();
 </script>
 </body>
 </html>
