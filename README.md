@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🧪 WebR Studio — Data Visualizing in R
+# WebR Studio — Data Visualizing in R
 ### *Zero-Backend, Browser-Native R IDE & `ggplot2` Visualization Studio Powered by WebAssembly*
 
 **A lightweight, interactive R statistical computing and data visualization studio running 100% client-side in your browser via WebR (WebAssembly R). Write and execute R scripts with CodeMirror, load custom CSV datasets into the virtual filesystem, render publication-ready `ggplot2` charts onto an HTML5 canvas, resize panels freely, and export plots as PNGs—with zero server setup.**
@@ -146,43 +146,6 @@ WebR Studio runs completely inside the browser, coordinating Service Worker isol
 |  - Injects Cross-Origin-Embedder-Policy: require-corp                 |
 +-----------------------------------------------------------------------+
 ```
-
-### 🧬 Execution Lifecycle Flow (Mermaid Sequence)
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor User as Data Analyst (Browser)
-    participant SW as coi-serviceworker.js
-    participant UI as WebR Studio UI (index.html)
-    participant WebR as WebR WASM Worker
-
-    Note over User,SW: Page Boot & Cross-Origin Isolation
-    User->>UI: Open Studio (HTTP/HTTPS)
-    UI->>SW: Register COOP/COEP Service Worker
-    SW-->>UI: Cross-Origin Isolated Context Ready
-    UI->>WebR: new WebR() -> installPackages([ggplot2, dplyr, tidyr, scales])
-    WebR-->>UI: R Ready (options(device = webr::canvas))
-
-    rect rgb(20, 30, 50)
-        Note over User,WebR: Optional: Upload Custom CSV
-        User->>UI: Click [Upload CSV] & select file.csv
-        UI->>WebR: webR.FS.writeFile('/tmp/upload.csv', bytes)
-        UI->>WebR: captureR("df <- read.csv('/tmp/upload.csv'); print(head(df))")
-        WebR-->>UI: Render head(df) in Console & #dataOut
-    end
-
-    rect rgb(18, 42, 34)
-        Note over User,WebR: Run R Script & Render Visualization
-        User->>UI: Select template or write R code -> Press Run
-        UI->>WebR: shelter.captureR(code, { captureGraphics: { width: 800, height: 500 } })
-        WebR-->>UI: { output: [...], images: [ImageBitmap] }
-        UI->>UI: Log stdout/stderr/conditions & draw ImageBitmap onto #plotCanvas
-        User->>UI: Click [Download PNG] -> Save plot.png
-    end
-```
-
----
 
 ## 🔄 Interactive Execution Workflow
 
