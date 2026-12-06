@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WebR Studio</title>
 <script src="coi-serviceworker.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/r/r.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
 </head>
 <body>
 <div id="app">
@@ -12,6 +16,17 @@
     <h1>WebR Studio</h1>
     <span id="status">initializing…</span>
   </div>
+  <div id="editorWrap"></div>
 </div>
+<script type="module">
+const editor = CodeMirror(document.getElementById('editorWrap'), {
+  value: `# Write R code and press Run\nsummary(cars)\n`,
+  mode: 'r',
+  theme: 'dracula',
+  lineNumbers: true,
+  indentUnit: 2,
+  tabSize: 2
+});
+</script>
 </body>
 </html>
