@@ -80,6 +80,7 @@ const progressWrap = document.getElementById('progressWrap');
 const statusEl = document.getElementById('status');
 const consoleEl = document.getElementById('console');
 const runBtn = document.getElementById('runBtn');
+const canvas = document.getElementById('plotCanvas');
 
 function setProgress(pct, msg){
   progFill.style.width = pct + '%';
@@ -137,8 +138,29 @@ async function pumpStdout(){
     const output = await webR.read();
     if(output.type === 'stdout') log(output.data);
     else if(output.type === 'stderr') log(output.data, 'err');
-    else if(output.type === 'closed') return;
+    else if(output.type === 'canvas'){
+      if(output.data?.event === 'canvasImage') drawToCanvas(output.data.image);
+      else if(output.data?.event === 'canvasNewPage') clearCanvas();
+    } else if(output.type === 'closed'){
+      return;
+    }
   }
+}
+
+function clearCanvas(){
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+function drawToCanvas(bitmap){
+  if(!bitmap) return;
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  clearCanvas();
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(bitmap, 0, 0);
+  if(typeof bitmap.close === 'function') bitmap.close();
 }
 
 async function formatCondition(data){
@@ -179,9 +201,16 @@ async function runCode(){
         withAutoprint: true,
         captureStreams: true,
         captureConditions: true,
+        captureGraphics: typeof OffscreenCanvas !== 'undefined' ? { width: 800, height: 500 } : false,
         env: await webR.objs.globalEnv
       });
       await logOutput(result.output);
+      if(result.images && result.images.length){
+        for(let i = 0; i < result.images.length - 1; i++){
+          if(typeof result.images[i]?.close === 'function') result.images[i].close();
+        }
+        drawToCanvas(result.images[result.images.length - 1]);
+      }
     } finally {
       shelter.purge();
     }
@@ -195,6 +224,7 @@ async function runCode(){
 
 runBtn.addEventListener('click', runCode);
 document.getElementById('clearConsole').addEventListener('click', () => consoleEl.innerHTML = '');
+clearCanvas();
 boot();
 </script>
 </body>
