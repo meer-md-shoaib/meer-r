@@ -32,9 +32,19 @@ button:disabled{opacity:.5;cursor:not-allowed}
 #plotPane{flex:1;display:flex;flex-direction:column;min-height:0}
 #plotArea{flex:1;overflow:auto;background:#fff;display:flex;align-items:center;justify-content:center}
 #plotArea canvas{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+#progressWrap{position:fixed;inset:0;background:#1e1e1ef0;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:999;gap:12px}
+#progressWrap .bar{width:320px;height:6px;background:#333;border-radius:3px;overflow:hidden}
+#progressWrap .fill{height:100%;width:0%;background:var(--accent);transition:width .3s}
+#progressWrap .msg{font-size:13px;color:var(--muted)}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
+<div id="progressWrap">
+  <h2 style="color:var(--accent);margin:0">WebR Studio</h2>
+  <div class="bar"><div class="fill" id="progFill"></div></div>
+  <div class="msg" id="progMsg">Booting WebAssembly R...</div>
+</div>
 <div id="app">
   <div id="topbar">
     <h1>🧪 WebR Studio</h1>
@@ -60,6 +70,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </div>
 </div>
 <script type="module">
+const progFill = document.getElementById('progFill');
+const progMsg = document.getElementById('progMsg');
+const progressWrap = document.getElementById('progressWrap');
+function setProgress(pct, msg){
+  progFill.style.width = pct + '%';
+  progMsg.textContent = msg;
+}
 const editor = CodeMirror(document.getElementById('editorWrap'), {
   value: `# Write R code and press Run\nsummary(cars)\n`,
   mode: 'r',
