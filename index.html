@@ -71,7 +71,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
         <div id="console"></div>
       </div>
       <div id="plotPane">
-        <div class="pane-header">Plot &amp; Data</div>
+        <div class="pane-header">Plot &amp; Data <button id="downloadPng">Download PNG</button></div>
         <div id="plotArea"><canvas id="plotCanvas" width="800" height="500"></canvas></div>
       </div>
     </div>
@@ -159,7 +159,14 @@ async function pumpStdout(){
     else if(output.type === 'stderr') log(output.data, 'err');
     else if(output.type === 'canvas'){
       if(output.data?.event === 'canvasImage') drawToCanvas(output.data.image);
-      else if(output.data?.event === 'canvasNewPage') clearCanvas();
+      else if(output.data?.event === 'canvasNewPage') document.getElementById('downloadPng').addEventListener('click', () => {
+  const link = document.createElement('a');
+  link.download = 'plot.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+});
+
+clearCanvas();
     } else if(output.type === 'closed'){
       return;
     }
@@ -176,7 +183,14 @@ function drawToCanvas(bitmap){
   if(!bitmap) return;
   canvas.width = bitmap.width;
   canvas.height = bitmap.height;
-  clearCanvas();
+  document.getElementById('downloadPng').addEventListener('click', () => {
+  const link = document.createElement('a');
+  link.download = 'plot.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+});
+
+clearCanvas();
   const ctx = canvas.getContext('2d');
   ctx.drawImage(bitmap, 0, 0);
   if(typeof bitmap.close === 'function') bitmap.close();
@@ -243,6 +257,13 @@ async function runCode(){
 
 runBtn.addEventListener('click', runCode);
 document.getElementById('clearConsole').addEventListener('click', () => consoleEl.innerHTML = '');
+document.getElementById('downloadPng').addEventListener('click', () => {
+  const link = document.createElement('a');
+  link.download = 'plot.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+});
+
 clearCanvas();
 boot();
 </script>
