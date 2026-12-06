@@ -55,6 +55,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <div id="main">
     <div class="pane" id="editorPane">
       <div class="pane-header">
+        <select id="templateSel">
+          <option value="">Insert template…</option>
+          <option value="scatter">ggplot2 scatter + trendline</option>
+          <option value="bar">Grouped bar chart</option>
+          <option value="hist">Histogram</option>
+        </select>
         <button id="runBtn" class="primary" disabled>▶ Run (Ctrl/Cmd+Enter)</button>
       </div>
       <div id="editorWrap"></div>
@@ -101,6 +107,19 @@ const editor = CodeMirror(document.getElementById('editorWrap'), {
   indentUnit: 2,
   tabSize: 2,
   extraKeys: { 'Ctrl-Enter': runCode, 'Cmd-Enter': runCode }
+});
+
+const templates = {
+  scatter: `ggplot(mtcars, aes(x = wt, y = mpg)) +\n  geom_point(color = "steelblue", size = 3) +\n  geom_smooth(method = "lm", se = TRUE, color = "darkorange") +\n  labs(title = "MPG vs Weight", x = "Weight (1000 lbs)", y = "MPG") +\n  theme_minimal()`,
+  bar: `df <- mtcars %>%\n  mutate(cyl = factor(cyl), am = factor(am, labels = c("Auto","Manual")))\n\nggplot(df, aes(x = cyl, fill = am)) +\n  geom_bar(position = "dodge") +\n  labs(title = "Car Count by Cylinders & Transmission", x = "Cylinders", y = "Count", fill = "Transmission") +\n  scale_fill_brewer(palette = "Set2") +\n  theme_minimal()`,
+  hist: `ggplot(mtcars, aes(x = mpg)) +\n  geom_histogram(binwidth = 2, fill = "mediumseagreen", color = "white") +\n  labs(title = "Distribution of MPG", x = "Miles per Gallon", y = "Frequency") +\n  theme_minimal()`
+};
+document.getElementById('templateSel').addEventListener('change', (e) => {
+  const key = e.target.value;
+  if(key && templates[key]){
+    editor.setValue(templates[key]);
+  }
+  e.target.value = '';
 });
 
 let webR;
