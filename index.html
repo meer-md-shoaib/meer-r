@@ -38,7 +38,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 #progressWrap .bar{width:320px;height:6px;background:#333;border-radius:3px;overflow:hidden}
 #progressWrap .fill{height:100%;width:0%;background:var(--accent);transition:width .3s}
 #progressWrap .msg{font-size:13px;color:var(--muted)}
+#dataOut{flex:0 0 auto;max-height:120px;overflow:auto;font-family:Menlo,Consolas,monospace;font-size:11px;background:#121212;color:#ccc;padding:6px;white-space:pre-wrap;display:none}
 .hidden{display:none!important}
+input[type=file]{display:none}
 </style>
 </head>
 <body>
@@ -71,8 +73,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
         <div id="console"></div>
       </div>
       <div id="plotPane">
-        <div class="pane-header">Plot &amp; Data <button id="downloadPng">Download PNG</button></div>
+        <div class="pane-header">Plot &amp; Data <button id="downloadPng">Download PNG</button> <button type="button" id="uploadBtn">Upload CSV</button> <input type="file" id="csvInput" accept=".csv"></div>
         <div id="plotArea"><canvas id="plotCanvas" width="800" height="500"></canvas></div>
+        <div id="dataOut"></div>
       </div>
     </div>
   </div>
@@ -166,6 +169,37 @@ async function pumpStdout(){
   link.click();
 });
 
+document.getElementById('uploadBtn').addEventListener('click', () => {
+  document.getElementById('csvInput').click();
+});
+document.getElementById('csvInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const text = await file.text();
+  await webR.FS.writeFile('/tmp/upload.csv', new TextEncoder().encode(text));
+  const code = `df <- read.csv('/tmp/upload.csv'); print(head(df))`;
+  log('> ' + code, 'inp');
+  try{
+    const shelter = await new webR.Shelter();
+    try{
+      const result = await shelter.captureR(code, {
+        withAutoprint: true,
+        captureStreams: true,
+        captureConditions: true,
+        captureGraphics: false,
+        env: await webR.objs.globalEnv
+      });
+      const dataOut = document.getElementById('dataOut');
+      dataOut.style.display = 'block';
+      dataOut.textContent = '';
+      await logOutput(result.output, (line) => { dataOut.textContent += line + '\n'; });
+    } finally {
+      shelter.purge();
+    }
+  }catch(err){ log(String(err.message||err), 'err'); }
+  e.target.value = '';
+});
+
 clearCanvas();
     } else if(output.type === 'closed'){
       return;
@@ -188,6 +222,37 @@ function drawToCanvas(bitmap){
   link.download = 'plot.png';
   link.href = canvas.toDataURL('image/png');
   link.click();
+});
+
+document.getElementById('uploadBtn').addEventListener('click', () => {
+  document.getElementById('csvInput').click();
+});
+document.getElementById('csvInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const text = await file.text();
+  await webR.FS.writeFile('/tmp/upload.csv', new TextEncoder().encode(text));
+  const code = `df <- read.csv('/tmp/upload.csv'); print(head(df))`;
+  log('> ' + code, 'inp');
+  try{
+    const shelter = await new webR.Shelter();
+    try{
+      const result = await shelter.captureR(code, {
+        withAutoprint: true,
+        captureStreams: true,
+        captureConditions: true,
+        captureGraphics: false,
+        env: await webR.objs.globalEnv
+      });
+      const dataOut = document.getElementById('dataOut');
+      dataOut.style.display = 'block';
+      dataOut.textContent = '';
+      await logOutput(result.output, (line) => { dataOut.textContent += line + '\n'; });
+    } finally {
+      shelter.purge();
+    }
+  }catch(err){ log(String(err.message||err), 'err'); }
+  e.target.value = '';
 });
 
 clearCanvas();
@@ -262,6 +327,37 @@ document.getElementById('downloadPng').addEventListener('click', () => {
   link.download = 'plot.png';
   link.href = canvas.toDataURL('image/png');
   link.click();
+});
+
+document.getElementById('uploadBtn').addEventListener('click', () => {
+  document.getElementById('csvInput').click();
+});
+document.getElementById('csvInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const text = await file.text();
+  await webR.FS.writeFile('/tmp/upload.csv', new TextEncoder().encode(text));
+  const code = `df <- read.csv('/tmp/upload.csv'); print(head(df))`;
+  log('> ' + code, 'inp');
+  try{
+    const shelter = await new webR.Shelter();
+    try{
+      const result = await shelter.captureR(code, {
+        withAutoprint: true,
+        captureStreams: true,
+        captureConditions: true,
+        captureGraphics: false,
+        env: await webR.objs.globalEnv
+      });
+      const dataOut = document.getElementById('dataOut');
+      dataOut.style.display = 'block';
+      dataOut.textContent = '';
+      await logOutput(result.output, (line) => { dataOut.textContent += line + '\n'; });
+    } finally {
+      shelter.purge();
+    }
+  }catch(err){ log(String(err.message||err), 'err'); }
+  e.target.value = '';
 });
 
 clearCanvas();
