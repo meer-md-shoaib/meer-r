@@ -12,21 +12,21 @@
 [![Data Wrangling](https://img.shields.io/badge/Data-dplyr%20%7C%20tidyr-10B981?style=for-the-badge)](https://dplyr.tidyverse.org/)
 [![Editor](https://img.shields.io/badge/Editor-CodeMirror%205%20(Dracula)-282A36?style=for-the-badge)](https://codemirror.net/5/)
 [![Isolation](https://img.shields.io/badge/COOP%2FCOEP-coi--serviceworker%20v0.1.7-8B5CF6?style=for-the-badge)](coi-serviceworker.js)
-[![Deployment](https://img.shields.io/badge/Deployed-GitHub%20Pages-222222?style=for-the-badge&logo=githubpages&logoColor=white)](https://meer-md-shoaib.github.io/Data-visualizing-in-R/)
+[![Deployment](https://img.shields.io/badge/Deployed-GitHub%20Pages-222222?style=for-the-badge&logo=githubpages&logoColor=white)](https://meer-md-shoaib.github.io/meer-r/)
 
 <br/>
 
 <!-- Quick Action Buttons -->
 <p align="center">
-  <a href="https://meer-md-shoaib.github.io/Data-visualizing-in-R/">
+  <a href="https://meer-md-shoaib.github.io/meer-r/">
     <img src="https://img.shields.io/badge/🚀_Launch_WebR_Studio-Live_Site-4384E3?style=for-the-badge&labelColor=12141A" alt="Launch WebR Studio" />
   </a>
   &nbsp;&nbsp;
-  <a href="https://github.com/meer-md-shoaib/Data-visualizing-in-R/actions">
+  <a href="https://github.com/meer-md-shoaib/meer-r/actions">
     <img src="https://img.shields.io/badge/⚙️_CI%2FCD-GitHub_Pages-10B981?style=for-the-badge&labelColor=0F291E" alt="GitHub Actions" />
   </a>
   &nbsp;&nbsp;
-  <a href="https://github.com/meer-md-shoaib/Data-visualizing-in-R/stargazers">
+  <a href="https://github.com/meer-md-shoaib/meer-r/stargazers">
     <img src="https://img.shields.io/badge/⭐_Star_Repository-GitHub-F59E0B?style=for-the-badge&labelColor=1E1B18" alt="Star Repository" />
   </a>
 </p>
@@ -193,7 +193,7 @@ ggplot(df, aes(x = names(df)[1])) +
 ## 📂 Project Directory Structure
 
 ```text
-Data-visualizing-in-R/
+meer-r/
 ├── index.html                  # Complete WebR Studio UI, styles, R runner, canvas renderer & resizers
 ├── coi-serviceworker.js        # COOP/COEP service worker (v0.1.7) for static cross-origin isolation
 ├── .github/
@@ -212,8 +212,8 @@ Data-visualizing-in-R/
 ### 1. Run Locally (Python)
 
 ```bash
-git clone https://github.com/meer-md-shoaib/Data-visualizing-in-R.git
-cd Data-visualizing-in-R
+git clone https://github.com/meer-md-shoaib/meer-r.git
+cd meer-r
 python -m http.server 8765 --bind 127.0.0.1
 ```
 
@@ -223,7 +223,7 @@ Open **[http://127.0.0.1:8765](http://127.0.0.1:8765)** in your browser, wait fo
 
 Every push to `main` triggers [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which uploads the static site artifact and publishes it directly to:
 
-**[https://meer-md-shoaib.github.io/Data-visualizing-in-R/](https://meer-md-shoaib.github.io/Data-visualizing-in-R/)**
+**[https://meer-md-shoaib.github.io/meer-r/](https://meer-md-shoaib.github.io/meer-r/)**
 
 ---
 
